@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Top 50</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1 id="titel">Top 50</h1><p>Kies maximaal 20 liedjes. Je nummer 1 krijgt de meeste punten.</p></header>
+<nav><button id="tabStem" class="actief">Stemmen</button><button id="tabLijst">De lijst</button></nav>
+<p id="melding" role="status"></p>
+<main>
+<section id="stem">
+  <form id="zoekForm"><input id="zoek" placeholder="Zoek op titel of artiest" autocomplete="off"><button>Zoek</button></form>
+  <ul id="resultaten"></ul>
+  <details><summary>Niet gevonden? Zelf toevoegen</summary>
+    <form id="eigenForm"><input id="eTitel" placeholder="Titel" required maxlength="100"><input id="eArtiest" placeholder="Artiest" required maxlength="100"><button>Voeg toe</button></form>
+  </details>
+  <h2>Jouw lijst (<span id="teller">0</span>/20)</h2>
+  <ol id="keuze"></ol>
+  <form id="verstuurForm"><input id="naam" placeholder="Je naam" required maxlength="30"><button id="verstuur">Stem versturen</button></form>
+</section>
+<section id="lijst" hidden>
+  <p id="status"></p>
+  <div id="knoppen"><button id="aftel" hidden>Start aftellen</button><button id="ververs">Vernieuwen</button></div>
+  <ol id="top" reversed></ol>
+</section>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
