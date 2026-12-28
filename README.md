@@ -2,14 +2,13 @@
 
 Iedereen kiest maximaal 20 liedjes. Nummer 1 krijgt 20 punten, nummer 20 krijgt 1 punt.
 
-## Stemmen opslaan (eenmalig)
-1. Maak een lege Google Spreadsheet (sheets.new).
-2. Uitbreidingen > Apps Script. Vervang alles door `apps-script/Code.gs` en sla op.
-3. Implementeren > Nieuwe implementatie > Web-app. Uitvoeren als: ik. Toegang: iedereen.
-4. Zet de URL (eindigt op /exec) in `config.js` bij `API_URL`.
+## Supabase koppelen (eenmalig)
+1. Maak een gratis project op https://supabase.com.
+2. SQL Editor > plak `supabase.sql` > Run.
+3. Kopieer de Project URL en de publishable key naar `config.js`.
 
 ## Stembus sluiten
-Zet `STEMMEN_OPEN` op `false`, dan Implementeren > Implementaties beheren > bewerken > Nieuwe versie.
+Table Editor > `instellingen` > zet `stemmen_open` op `false`. De lijst wordt dan zichtbaar.
 
 ## GitHub Pages
 Settings > Pages > Deploy from a branch > `main` / root.

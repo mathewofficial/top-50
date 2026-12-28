@@ -12,6 +12,18 @@ const sleutel = s => (s.titel + "|" + s.artiest).toLowerCase()
   .replace(/\(.*?\)|\[.*?\]| - .*?(remaster|version|edit).*?(?=\||$)/g, "")
   .replace(/[^\p{L}\p{N}|]/gu, "");
 
+const ONLINE = !!(SUPABASE_URL && SUPABASE_KEY);
+async function db(functie, gegevens = {}) {
+  const r = await fetch(`${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/rpc/${functie}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(gegevens)
+  });
+  const tekst = await r.text();
+  if (!r.ok) throw new Error(JSON.parse(tekst || "{}").message || r.status);
+  return tekst ? JSON.parse(tekst) : null;
+}
+
 const meld = t => $("melding").textContent = t;
 
 function rij(s, nr, knoppen = []) {
@@ -68,11 +80,8 @@ $("verstuurForm").onsubmit = async e => {
   if (!stem.naam || !keuze.length) return;
   $("verstuur").disabled = true; meld("Versturen…");
   try {
-    if (API_URL) {
-      // Zonder eigen headers: anders blokkeert de browser het verzoek (CORS).
-      const d = await (await fetch(API_URL, { method: "POST", body: JSON.stringify(stem) })).json();
-      if (!d.ok) throw new Error(d.fout);
-    } else bewaar("demoStem", stem);
+    if (ONLINE) await db("stem", { p_apparaat: stem.apparaat, p_naam: stem.naam, p_liedjes: stem.liedjes });
+    else bewaar("demoStem", stem);
     meld("Bedankt, je stem is opgeslagen! Opnieuw versturen vervangt je oude stem.");
   } catch (err) { meld("Versturen mislukt: " + err.message); }
   $("verstuur").disabled = false;
@@ -89,10 +98,10 @@ async function toonLijst() {
   $("status").textContent = "Laden…";
   $("top").replaceChildren(); $("aftel").hidden = true;
   let d;
-  try { d = API_URL ? await (await fetch(API_URL)).json() : demoUitslag(); }
+  try { d = ONLINE ? await db("uitslag") : demoUitslag(); }
   catch { return $("status").textContent = "De lijst kon niet geladen worden."; }
-  if (API_URL && d.open) return $("status").textContent = `Het stemmen is nog open (${d.stemmers} stemmers). De lijst verschijnt als de stembus dicht is.`;
-  $("status").textContent = (API_URL ? "" : "Demostand. ") + `${d.stemmers} stemmers`;
+  if (ONLINE && d.open) return $("status").textContent = `Het stemmen is nog open (${d.stemmers} stemmers). De lijst verschijnt als de stembus dicht is.`;
+  $("status").textContent = (ONLINE ? "" : "Demostand. ") + `${d.stemmers} stemmers`;
   // Nummer 50 bovenaan, nummer 1 onderaan.
   const rijen = d.lijst.map((s, i) => rij(s, i + 1)).reverse();
   $("top").replaceChildren(...rijen);
